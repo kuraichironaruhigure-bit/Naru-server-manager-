@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080d1b"><title>NARU SERVER MANAGER</title>
+<style>
+:root{color-scheme:dark;--bg:#080d1b;--panel:#111a2d;--panel2:#17233a;--line:#263650;--text:#edf3ff;--muted:#91a1bb;--blue:#477cff;--purple:#865bff;--green:#25c58b;--red:#ff667a;--amber:#f2b84b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1d3158 0,transparent 55%),var(--bg);color:var(--text);font:14px/1.5 system-ui,Arial,sans-serif}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);background:#080d1bf2;position:sticky;top:0;z-index:5}
+.brand{font-weight:900;letter-spacing:.5px}.brand small{display:block;color:#8da5ce;font-size:9px;letter-spacing:2px}.logo{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--purple));margin-right:9px}
+main{width:min(100%,850px);margin:auto;padding:20px 15px 100px}.eyebrow{font-size:10px;letter-spacing:1.6px;color:#8ca6d0;font-weight:800}.hero h1{font-size:27px;margin:6px 0}.hero p,.muted{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}.stat,.panel{background:linear-gradient(145deg,#141f35,#0f192b);border:1px solid var(--line);border-radius:15px;padding:15px}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:23px;display:block;margin-top:3px}.stat small{color:#8093b3;font-size:10px}
+.section{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.section h2{font-size:16px;margin:0}
+button,input,select{font:inherit}button{border:1px solid #344766;border-radius:10px;padding:10px 13px;background:#1a2a46;color:var(--text);font-weight:750;cursor:pointer}button.primary{background:linear-gradient(120deg,var(--blue),var(--purple));border:0}button.danger{border-color:#713747;color:#ff9eaa;background:#321d2b}button:disabled{opacity:.5}
+nav{display:flex;gap:8px;overflow:auto;margin:17px 0}nav button{white-space:nowrap;flex:1;background:#101b30;color:#9eb0ca}nav button.active{background:#1b3156;border-color:var(--blue);color:white}
+.list{display:grid;gap:10px}.provider{background:#0e192c;border:1px solid #263954;border-radius:13px;padding:13px}.prow{display:flex;justify-content:space-between;gap:10px;align-items:center}.provider h3{margin:0;font-size:14px}.tag{display:inline-block;font-size:10px;padding:3px 8px;border-radius:30px;background:#26344d;color:#b9c9e2}.tag.ssh{background:#173653;color:#85caff}.tag.dns{background:#203c36;color:#8de0bd}.tag.v2ray{background:#352c53;color:#c5aaff}.tag.pending{background:#44361f;color:#ffd17a}
+.meta{color:var(--muted);font-size:11px;margin:7px 0;overflow-wrap:anywhere}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions button{font-size:11px;padding:7px 10px}
+label{display:block;color:#aab9d1;font-size:12px;margin:12px 0}input,select{width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid #334966;background:#091426;color:white;outline:none}input:focus,select:focus{border-color:var(--blue)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.note{border:1px solid #58451f;background:#2b2417;color:#e8c982;border-radius:12px;padding:12px;font-size:12px;margin:14px 0}
+.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed #33445f;border-radius:12px}
+.hidden{display:none!important}.foot{color:#70819d;font-size:10px;text-align:center;margin:25px 0}
+.modal{position:fixed;inset:0;background:#000b;z-index:9;display:none;align-items:center;justify-content:center;padding:15px}.modal.show{display:flex}.modalbox{width:min(480px,100%);max-height:92vh;overflow:auto;background:#111d32;border:1px solid #3b5275;border-radius:17px;padding:17px}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h2{margin:0}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}.hero h1{font-size:32px}}
+</style></head><body>
+<header><div class="brand"><span class="logo">N</span>NARU SERVER MANAGER<small>SSH · DNS · V2RAY PROVIDERS</small></div><button id="addTop" class="primary">＋ Add provider</button></header>
+<main>
+<section class="hero"><div class="eyebrow">SERVER CONTROL CENTRE</div><h1>Server Manager</h1><p>Keep your third-party SSH, DNS and V2Ray providers in one place.</p></section>
+<div class="note"><b>Integration status:</b> No provider APIs are connected yet. This panel will not invent online users, traffic or server status. Add provider details now; live monitoring and account controls require each provider's supported API or an authorized integration.</div>
+<div class="grid">
+<div class="stat"><span>Registered providers</span><strong id="countAll">0</strong><small>Saved in this browser</small></div>
+<div class="stat"><span>SSH providers</span><strong id="countSSH">0</strong><small>Provider directory</small></div>
+<div class="stat"><span>DNS providers</span><strong id="countDNS">0</strong><small>Provider directory</small></div>
+<div class="stat"><span>V2Ray providers</span><strong id="countV2">0</strong><small>Provider directory</small></div>
+<div class="stat"><span>Online connections</span><strong>—</strong><small>API not connected</small></div>
+<div class="stat"><span>Bandwidth usage</span><strong>—</strong><small>API not connected</small></div>
+</div>
+<nav><button class="active" data-filter="all">All providers</button><button data-filter="SSH">SSH</button><button data-filter="DNS">DNS</button><button data-filter="V2Ray">V2Ray</button></nav>
+<section class="panel"><div class="section"><h2>Provider directory</h2><button id="refresh">↻ Refresh</button></div><div id="providers" class="list"></div></section>
+<section class="panel" style="margin-top:13px"><div class="section"><h2>Live server metrics</h2><span class="tag pending">Not connected</span></div><p class="muted">Metrics will appear here only after a provider-specific integration is configured and verified. A provider website link alone cannot expose private account or bandwidth data.</p></section>
+<p class="foot">NARU SERVER MANAGER · PROVIDER-AGNOSTIC DIRECTORY · NO FAKE METRICS</p>
+</main>
+<div class="modal" id="modal"><div class="modalbox"><div class="modalhead"><h2 id="modalTitle">Add provider</h2><button id="close">✕</button></div>
+<form id="providerForm">
+<label>Provider / website name<input id="name" required maxlength="80" placeholder="Example: My SSH provider"></label>
+<div class="formgrid"><label>Server type<select id="type"><option>SSH</option><option>DNS</option><option>V2Ray</option></select></label><label>Country (optional)<input id="country" maxlength="60" placeholder="e.g. Germany"></label></div>
+<label>Provider website URL<input id="url" type="url" required placeholder="https://provider.example"></label>
+<label>Dashboard / API documentation URL (optional)<input id="docs" type="url" placeholder="https://provider.example/api-docs"></label>
+<label>Notes (optional)<input id="notes" maxlength="240" placeholder="Plan name, server label, support details"></label>
+<div class="note">Do not enter passwords, API tokens, private keys or SSH credentials here. This browser-only directory stores provider names and public links, not secrets.</div>
+<div class="actions"><button type="submit" class="primary">Save provider</button><button type="button" id="cancel">Cancel</button></div><p id="formStatus" class="meta" aria-live="polite"></p>
+</form></div></div>
+<script>
+(()=>{'use strict';
+const KEY='naru-server-manager-providers-v1';let rows=[];let filter='all',editing=null;
+const $=id=>document.getElementById(id);
+function load(){try{rows=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(rows))rows=[]}catch{rows=[]}
+ if(!rows.some(x=>x.url==='https://vpnhack.com/'))rows.unshift({id:'vpnhack-public',name:'VPNHack',type:'SSH',country:'Multiple locations',url:'https://vpnhack.com/',docs:'https://vpnhack.com/server-status',notes:'Public status page available. SSH and V2Ray services listed; private account metrics/API not connected.'});
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(rows));render()}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ $('countAll').textContent=rows.length;$('countSSH').textContent=rows.filter(x=>x.type==='SSH').length;$('countDNS').textContent=rows.filter(x=>x.type==='DNS').length;$('countV2').textContent=rows.filter(x=>x.type==='V2Ray').length;
+ const box=$('providers');box.replaceChildren();const visible=rows.filter(x=>filter==='all'||x.type===filter);
+ if(!visible.length){const e=document.createElement('div');e.className='empty';e.textContent=rows.length?'No providers in this category yet.':'No providers added yet. Tap “Add provider” to register your first provider.';box.append(e);return}
+ visible.forEach(p=>{const el=document.createElement('article');el.className='provider';const cls=p.type==='SSH'?'ssh':p.type==='DNS'?'dns':'v2ray';
+ el.innerHTML=`<div class="prow"><h3>${esc(p.name)}</h3><span class="tag ${cls}">${esc(p.type)}</span></div><div class="meta">${esc(p.country||'Country not specified')} · <a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:#83baff">${esc(p.url)}</a></div>${p.docs?`<div class="meta">API docs: <a href="${esc(p.docs)}" target="_blank" rel="noopener" style="color:#83baff">${esc(p.docs)}</a></div>`:''}${p.notes?`<div class="meta">${esc(p.notes)}</div>`:''}<div class="meta">Connection: Not integrated · Private account metrics: Unavailable</div><div class="actions"><button data-edit="${esc(p.id)}">Edit</button><button class="danger" data-delete="${esc(p.id)}">Delete</button><button data-open="${esc(p.id)}">Open provider site ↗</button></div>`;
+ box.append(el)});
+ box.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openForm(b.dataset.edit));box.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Delete this provider entry?')){rows=rows.filter(x=>x.id!==b.dataset.delete);save()}});box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const p=rows.find(x=>x.id===b.dataset.open);if(p)window.open(p.url,'_blank','noopener')});
+}
+function openForm(id=null){editing=id;const p=rows.find(x=>x.id===id);$('modalTitle').textContent=p?'Edit provider':'Add provider';$('name').value=p?.name||'';$('type').value=p?.type||'SSH';$('country').value=p?.country||'';$('url').value=p?.url||'';$('docs').value=p?.docs||'';$('notes').value=p?.notes||'';$('formStatus').textContent='';$('modal').classList.add('show')}
+function close(){ $('modal').classList.remove('show');editing=null}
+$('addTop').onclick=()=>openForm();$('close').onclick=close;$('cancel').onclick=close;$('refresh').onclick=()=>{load();render()};document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('providerForm').onsubmit=e=>{e.preventDefault();const url=$('url').value.trim(),docs=$('docs').value.trim();if(!/^https?:\/\//i.test(url)||docs&&!/^https?:\/\//i.test(docs)){$('formStatus').textContent='Enter valid http:// or https:// website links.';return}
+const p={id:editing||('p_'+Date.now()+'_'+Math.random().toString(36).slice(2,7)),name:$('name').value.trim(),type:$('type').value,country:$('country').value.trim(),url,docs,notes:$('notes').value.trim()};
+if(editing)rows=rows.map(x=>x.id===editing?p:x);else rows.unshift(p);save();close()};
+load();render();
+})();
+</script></body></html>
